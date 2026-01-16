@@ -1,3 +1,71 @@
 spring:
   application:
     name: Nerv Magi
+  
+  # ============ CONFIGURACIÓN H2 DATABASE ============
+  datasource:
+    url: ${H2_DATABASE_URL}  # Usa variable de entorno o valor por defecto
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${H2_DATABASE_USERNAME}        # Usa variable de entorno o valor por defecto
+    password: ${H2_DATABASE_PASSWORD}          # Usa variable de entorno o valor por defecto
+  
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        trace: false
+        web-allow-others: false
+  
+  # ============ CONFIGURACIÓN JPA ============
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO}     # create, create-drop, update, validate
+    show-sql: ${SHOW_SQL}           # Mostrar SQL en consola
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+  
+  # ============ SQL INITIALIZATION ============
+  sql:
+    init:
+      mode: always                              # Siempre ejecutar data.sql
+      continue-on-error: true                   # Continuar si hay errores en data.sql
+  
+  # ============ SERVER CONFIGURATION ============
+  server:
+    port: ${SERVER_PORT}                   # Puerto del servidor
+    servlet:
+      context-path: /
+
+# ============ JWT CONFIGURATION ============
+jwt:
+  secret: ${JWT_SECRET}  # Clave secreta JWT
+  expiration: ${JWT_EXPIRATION}        # 24 horas en milisegundos (86400000)
+
+# ============ LOGGING CONFIGURATION ============
+logging:
+  level:
+    org.springframework.security: ${LOG_LEVEL_SECURITY}
+    org.springframework.web: ${LOG_LEVEL_WEB}
+    com.nerv.magi: ${LOG_LEVEL_APP}
+    org.hibernate.SQL: ${LOG_SQL}
+    org.hibernate.type.descriptor.sql.BasicBinder: ${LOG_SQL_PARAMS}
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+# ============ SPRINGDOC OPENAPI (SWAGGER) ============
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+  show-actuator: true
